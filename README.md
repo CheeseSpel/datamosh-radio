@@ -97,7 +97,7 @@ gh repo create datamosh-radio --public --source=. --remote=origin --push
 gh api -X POST repos/CheeseSpel/datamosh-radio/pages -f "source[branch]=main" -f "source[path]=/"
 ```
 
-Сайт будет доступен по адресу https://cheesepel.github.io/datamosh-radio/
+Сайт будет доступен по адресу https://cheesespel.github.io/datamosh-radio/
 (статус сборки: `gh api repos/CheeseSpel/datamosh-radio/pages/builds/latest --jq .status`).
 
 ## Настройка
