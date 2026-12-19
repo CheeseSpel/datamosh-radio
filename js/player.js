@@ -25,6 +25,7 @@ export class RadioPlayer extends EventTarget {
 
     this._audio = new Audio();
     this._audio.preload = 'none';
+    this._audio.crossOrigin = 'anonymous'; // нужен для анализа звука (Web Audio)
     this._audio.volume = volume;
 
     this._wantPlay = false; // пользователь хочет слушать
@@ -52,6 +53,11 @@ export class RadioPlayer extends EventTarget {
 
   get volume() {
     return this._audio.volume;
+  }
+
+  /** DOM-элемент <audio> — нужен визуализатору для анализа звука. */
+  get audio() {
+    return this._audio;
   }
 
   setVolume(value) {

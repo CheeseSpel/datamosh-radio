@@ -118,6 +118,11 @@ body.playing .eq span {
   animation-play-state: running;
 }
 
+body.has-eq .eq span {
+  animation: none;
+  transition: none;
+}
+
 .eq span:nth-child(2) { animation-duration: .7s; animation-delay: -.3s; }
 .eq span:nth-child(3) { animation-duration: .9s; animation-delay: -.6s; }
 .eq span:nth-child(4) { animation-duration: .6s; animation-delay: -.15s; }

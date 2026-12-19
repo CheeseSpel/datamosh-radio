@@ -8,6 +8,9 @@
 - воспроизведение потока MP3 192 kbps (кнопка Play / Stop; на паузе звук
   выключается, обложка размывается и показывает знак паузы, но название
   и обложка продолжают обновляться при смене трека в эфире);
+- полоски эквалайзера над заголовком колеблются в такт звуку: пять полос
+  частот от басов к высоким через Web Audio API (`AnalyserNode`); при
+  остановке и на паузе замирают;
 - регулировка громкости, значение запоминается в `localStorage`;
 - название и автор текущего трека из ICY-метаданных потока;
 - большая обложка текущего трека и точные `artist` / `title` из публичного API AzuraCast
@@ -61,6 +64,7 @@ datamosh-radio/
     ├── metadata.js     # чтение названия трека из потока (IcyMetadataReader)
     ├── now-playing.js  # опрос API AzuraCast: обложка и точные поля (NowPlayingService)
     ├── player.js       # воспроизведение и переподключение (RadioPlayer)
+    ├── visualizer.js   # эквалайзер по звуку через Web Audio (EqVisualizer)
     ├── history.js      # история эфира (TrackHistory)
     ├── favorites.js    # понравившиеся треки (Favorites)
     ├── storage.js      # чтение/запись localStorage с защитой от ошибок
@@ -73,6 +77,7 @@ datamosh-radio/
 
 ```
 main.js → player.js
+        → visualizer.js
         → metadata.js → icy.js
         → now-playing.js
         → history.js, favorites.js, track.js, storage.js
@@ -80,9 +85,15 @@ main.js → player.js
         → config.js
 ```
 
-`player.js`, `metadata.js` и `now-playing.js` ничего не знают о DOM и о списках треков;
-`history.js`, `favorites.js`, `track.js`, `icy.js` — чистые классы без сети и DOM;
-`ui.js` и `library-ui.js` только отрисовывают то, что им передали.
+`player.js`, `metadata.js`, `now-playing.js` и `visualizer.js` ничего не знают
+о DOM-списках; `history.js`, `favorites.js`, `track.js`, `icy.js` — чистые
+классы без сети и DOM; `ui.js` и `library-ui.js` только отрисовывают то,
+что им передали.
+
+Поток отдаётся с CORS, поэтому `<audio>` открывается с `crossOrigin="anonymous"`,
+а звук проходит через `MediaElementSource → AnalyserNode → destination` — так
+эквалайзер получает спектр играющей музыки. Если Web Audio недоступен, остаётся
+запасная CSS-анимация полосок.
 
 Название из ICY приходит мгновенно и считается основным для смены трека; API AzuraCast
 может отставать на несколько секунд, поэтому его данные (обложка, автор, точное название)

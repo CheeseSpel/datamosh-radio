@@ -6,6 +6,7 @@ import { PlayerUI } from './ui.js';
 import { TrackHistory } from './history.js';
 import { Favorites } from './favorites.js';
 import { LibraryUI } from './library-ui.js';
+import { EqVisualizer } from './visualizer.js';
 import { sameTrack, splitIcyTitle, trackKey } from './track.js';
 import {
   loadVolume,
@@ -35,6 +36,11 @@ const player = new RadioPlayer({
   reconnectDelayMs: CONFIG.reconnectDelayMs,
   volume: loadVolume(CONFIG.volumeStorageKey, CONFIG.defaultVolume),
 });
+
+const visualizer = new EqVisualizer(
+  player.audio,
+  document.querySelectorAll('.eq span'),
+);
 
 /**
  * Что сейчас показано в плеере. ICY приходит мгновенно, а API AzuraCast
@@ -134,6 +140,7 @@ library.onToggleFavorite((track) => {
 player.addEventListener('connecting', () => {
   ui.setPaused(false);
   ui.setStatus('Подключение к эфиру…');
+  visualizer.start();
 });
 
 player.addEventListener('buffering', () => {
@@ -145,18 +152,21 @@ player.addEventListener('playing', () => {
   ui.setStatus('В эфире');
   metadata.start();
   nowPlaying.start();
+  visualizer.start();
 });
 
 player.addEventListener('error', () => {
   ui.setPlaying(false);
   ui.setStatus('Поток недоступен — пробуем ещё раз…');
   resetTrackSources();
+  visualizer.stop();
   metadata.stop();
   nowPlaying.stop();
 });
 
 player.addEventListener('stopped', () => {
   ui.setPlaying(false);
+  visualizer.stop();
 
   if (displayed) {
     // Пауза: трек остаётся на экране, обложка размывается и показывает знак
