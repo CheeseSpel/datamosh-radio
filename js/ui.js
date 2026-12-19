@@ -48,7 +48,13 @@ export class PlayerUI {
   /** @param {boolean} playing */
   setPlaying(playing) {
     document.body.classList.toggle('playing', playing);
+    if (playing) this.setPaused(false);
     this._btn.setAttribute('aria-label', playing ? 'Остановить' : 'Слушать');
+  }
+
+  /** @param {boolean} paused — обложка размывается и показывает знак паузы */
+  setPaused(paused) {
+    document.body.classList.toggle('paused', paused);
   }
 
   /** @param {string} text */
@@ -102,6 +108,7 @@ export class PlayerUI {
 
   /** Возвращает подсказку «Нажмите ▶…» и очищает название трека. */
   showHint() {
+    this.setPaused(false);
     this._titleEl.textContent = this._hint;
     this._artistEl.textContent = '';
     this._artistEl.hidden = true;

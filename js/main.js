@@ -132,6 +132,7 @@ library.onToggleFavorite((track) => {
 // ---------- Состояния плеера → интерфейс ----------
 
 player.addEventListener('connecting', () => {
+  ui.setPaused(false);
   ui.setStatus('Подключение к эфиру…');
 });
 
@@ -156,11 +157,18 @@ player.addEventListener('error', () => {
 
 player.addEventListener('stopped', () => {
   ui.setPlaying(false);
-  ui.setStatus('');
-  resetTrackSources();
-  ui.showHint();
   metadata.stop();
   nowPlaying.stop();
+
+  if (displayed) {
+    // Пауза: трек остаётся на экране, обложка размывается и показывает знак паузы.
+    ui.setStatus('Пауза');
+    ui.setPaused(true);
+  } else {
+    ui.setStatus('');
+    resetTrackSources();
+    ui.showHint();
+  }
 });
 
 // ---------- Управление с экрана блокировки / наушников ----------

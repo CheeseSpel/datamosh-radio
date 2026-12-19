@@ -178,6 +178,42 @@ h1 {
   display: none;
 }
 
+/* Пауза: обложка размывается, поверх появляется плоский знак паузы */
+
+body.paused .cover.has-art .cover-img {
+  filter: blur(6px);
+}
+
+.cover-pause {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  pointer-events: none;
+}
+
+body.paused .cover.has-art .cover-pause {
+  display: grid;
+}
+
+.pause-mark {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: var(--accent);
+  border: 1px solid var(--ink);
+}
+
+.pause-mark i {
+  display: block;
+  width: 10px;
+  height: 30px;
+  background: var(--ink);
+}
+
 .cover-empty {
   position: absolute;
   inset: 0;
@@ -232,7 +268,7 @@ h1 {
   display: none;
 }
 
-body:not(.playing) .now-title {
+body:not(.playing):not(.paused) .now-title {
   font-size: 15px;
   font-weight: 600;
   color: var(--muted);
