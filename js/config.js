@@ -5,6 +5,11 @@ export const CONFIG = Object.freeze({
   streamUrl: 'https://radio.datamosh.ru/listen/datamosh_radio/radio.mp3',
   stationName: 'DATAMOSH RADIO',
 
+  /** Публичный API AzuraCast: обложка и точные поля текущего трека. */
+  nowPlayingUrl: 'https://radio.datamosh.ru/api/nowplaying/datamosh_radio',
+  nowPlayingPollMs: 15000,
+  nowPlayingRetryMs: 30000,
+
   /** Пауза перед переподключением, если поток оборвался или недоступен. */
   reconnectDelayMs: 3000,
 

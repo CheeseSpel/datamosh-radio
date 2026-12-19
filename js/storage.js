@@ -37,10 +37,12 @@ export function saveVolume(key, value, storage = safeStorage()) {
 }
 
 /**
- * Читает список строк. Всё, что не является массивом строк, игнорируется.
+ * Читает список записей. Поддерживает и старый формат (строки
+ * «Исполнитель - Название»), и новый — объекты { title, artist, art, at }.
+ * Всё, что не является массивом, игнорируется.
  * @param {string} key
  * @param {Storage} [storage]
- * @returns {string[]}
+ * @returns {Array<string|object>}
  */
 export function loadList(key, storage = safeStorage()) {
   try {
@@ -50,7 +52,11 @@ export function loadList(key, storage = safeStorage()) {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
 
-    return parsed.filter((item) => typeof item === 'string' && item.trim() !== '');
+    return parsed.filter(
+      (item) =>
+        (typeof item === 'string' && item.trim() !== '') ||
+        (item !== null && typeof item === 'object'),
+    );
   } catch (err) {
     return [];
   }

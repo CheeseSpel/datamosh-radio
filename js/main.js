@@ -1,16 +1,23 @@
 import { CONFIG } from './config.js';
 import { RadioPlayer } from './player.js';
 import { IcyMetadataReader } from './metadata.js';
+import { NowPlayingService } from './now-playing.js';
 import { PlayerUI } from './ui.js';
 import { TrackHistory } from './history.js';
 import { Favorites } from './favorites.js';
 import { LibraryUI } from './library-ui.js';
+import { sameTrack, splitIcyTitle, trackKey } from './track.js';
 import {
   loadVolume,
   saveVolume,
   loadList,
   saveList,
 } from './storage.js';
+
+/** Сколько ICY-названию доверять больше, чем API (если ICY замолчал). */
+const ICY_TRUST_MS = 45000;
+/** Как часто перепроверять API, если он ещё не догнал ICY. */
+const API_MISMATCH_RETRY_MS = 2000;
 
 // ---------- Создание модулей ----------
 
@@ -29,15 +36,75 @@ const player = new RadioPlayer({
   volume: loadVolume(CONFIG.volumeStorageKey, CONFIG.defaultVolume),
 });
 
+/**
+ * Что сейчас показано в плеере. ICY приходит мгновенно, а API AzuraCast
+ * может отставать на несколько секунд после смены трека, поэтому точные
+ * поля и обложка из API применяются только к тому же треку.
+ */
+let displayed = null;
+let lastIcyTrack = null;
+let icyAt = 0;
+let lastApiKey = '';
+
 const metadata = new IcyMetadataReader(CONFIG.streamUrl, {
   retryDelayMs: CONFIG.metadataRetryDelayMs,
-  onTitle: (title) => {
-    ui.setTrack(title);
+  onTitle: (raw) => {
+    const parsed = splitIcyTitle(raw);
+    const same = Boolean(displayed && sameTrack(displayed, parsed));
 
-    if (history.add(title)) {
-      saveList(CONFIG.historyStorageKey, history.items);
-      renderLibrary();
+    lastIcyTrack = parsed;
+    icyAt = Date.now();
+    displayed = parsed;
+
+    // Если трек сменился, старая обложка уже не подходит — показываем
+    // заглушку, пока API не пришлёт обложку нового трека.
+    ui.setTrack(parsed, { keepArt: same, clearArt: !same });
+
+    if (history.add(parsed)) {
+      saveHistory();
     }
+  },
+});
+
+const nowPlaying = new NowPlayingService(CONFIG.nowPlayingUrl, {
+  pollMs: CONFIG.nowPlayingPollMs,
+  retryMs: CONFIG.nowPlayingRetryMs,
+  onUpdate: ({ current }) => {
+    if (!current) return;
+
+    const icyFresh = lastIcyTrack && Date.now() - icyAt < ICY_TRUST_MS;
+
+    if (icyFresh && !sameTrack(lastIcyTrack, current)) {
+      // API ещё показывает предыдущий трек — не откатываем интерфейс назад.
+      return API_MISMATCH_RETRY_MS;
+    }
+
+    const same = Boolean(displayed && sameTrack(displayed, current));
+    displayed = current;
+    ui.setTrack(current, { keepArt: same });
+
+    let historyChanged;
+    let favoritesChanged;
+
+    if (icyFresh) {
+      // Трек уже добавлен из ICY — только дополняем запись обложкой и автором.
+      historyChanged = history.add(current);
+      historyChanged = history.enrich(current) || historyChanged;
+      favoritesChanged = favorites.enrich(current);
+    } else {
+      // ICY недоступен — ведём историю по API.
+      const key = trackKey(current);
+      const changed = key !== lastApiKey;
+      lastApiKey = key;
+
+      historyChanged = changed ? history.add(current) : false;
+      historyChanged = history.enrich(current) || historyChanged;
+      favoritesChanged = favorites.enrich(current);
+    }
+
+    if (historyChanged) saveList(CONFIG.historyStorageKey, history.items);
+    if (favoritesChanged) saveList(CONFIG.favoritesStorageKey, favorites.items);
+    if (historyChanged || favoritesChanged) renderLibrary();
   },
 });
 
@@ -56,8 +123,8 @@ ui.onVolumeInput((value) => {
   saveVolume(CONFIG.volumeStorageKey, value);
 });
 
-library.onToggleFavorite((title) => {
-  favorites.toggle(title);
+library.onToggleFavorite((track) => {
+  favorites.toggle(track);
   saveList(CONFIG.favoritesStorageKey, favorites.items);
   renderLibrary();
 });
@@ -76,19 +143,24 @@ player.addEventListener('playing', () => {
   ui.setPlaying(true);
   ui.setStatus('В эфире');
   metadata.start();
+  nowPlaying.start();
 });
 
 player.addEventListener('error', () => {
   ui.setPlaying(false);
   ui.setStatus('Поток недоступен — пробуем ещё раз…');
+  resetTrackSources();
   metadata.stop();
+  nowPlaying.stop();
 });
 
 player.addEventListener('stopped', () => {
   ui.setPlaying(false);
   ui.setStatus('');
+  resetTrackSources();
   ui.showHint();
   metadata.stop();
+  nowPlaying.stop();
 });
 
 // ---------- Управление с экрана блокировки / наушников ----------
@@ -107,6 +179,20 @@ if ('mediaSession' in navigator) {
 
 /** Перерисовывает историю и понравившиеся с учётом текущих данных. */
 function renderLibrary() {
-  library.renderHistory(history.items, (title) => favorites.has(title));
+  library.renderHistory(history.items, (track) => favorites.has(track));
   library.renderFavorites(favorites.items);
+}
+
+/** Сохраняет историю и перерисовывает списки. */
+function saveHistory() {
+  saveList(CONFIG.historyStorageKey, history.items);
+  renderLibrary();
+}
+
+/** Сбрасывает состояние текущего трека при остановке/ошибке эфира. */
+function resetTrackSources() {
+  displayed = null;
+  lastIcyTrack = null;
+  icyAt = 0;
+  lastApiKey = '';
 }

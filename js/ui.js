@@ -1,5 +1,7 @@
+import { splitIcyTitle, toTrack } from './track.js';
+
 /**
- * Связка логики с DOM: кнопка, слайдер громкости, подписи и Media Session.
+ * Связка логики с DOM: обложка, подписи, кнопка, громкость и Media Session.
  * Здесь нет ни сети, ни <audio> — только обновление интерфейса.
  */
 export class PlayerUI {
@@ -11,12 +13,24 @@ export class PlayerUI {
     this.stationName = stationName;
 
     this._btn = document.getElementById('play');
-    this._trackEl = document.getElementById('track');
     this._statusEl = document.getElementById('status');
     this._volumeEl = document.getElementById('volume');
 
+    this._coverEl = document.getElementById('cover');
+    this._coverImg = document.getElementById('cover-img');
+    this._titleEl = document.getElementById('track-title');
+    this._artistEl = document.getElementById('track-artist');
+
     // Текст-подсказка из разметки — показываем его, когда радио выключено.
-    this._hint = this._trackEl.textContent.trim();
+    this._hint = this._titleEl.textContent.trim();
+    this._artUrl = '';
+
+    this._coverImg.addEventListener('load', () => {
+      this._coverEl.classList.add('has-art');
+    });
+    this._coverImg.addEventListener('error', () => {
+      this._coverEl.classList.remove('has-art');
+    });
   }
 
   /** Клик по кнопке Play/Stop. @param {() => void} handler */
@@ -42,17 +56,57 @@ export class PlayerUI {
     this._statusEl.textContent = text;
   }
 
-  /** @param {string} [title] — название трека; если пусто, показываем название станции */
-  setTrack(title = '') {
-    const text = title || `${this.stationName} — прямой эфир`;
-    this._trackEl.textContent = text;
-    this._setMediaTitle(text);
+  /**
+   * Показывает текущий трек: название, автора и (если есть) обложку.
+   * @param {object|string} track — запись трека или строка ICY
+   * @param {object} [options]
+   * @param {boolean} [options.clearArt] — убрать старую обложку, если новой нет
+   * @param {boolean} [options.keepArt] — не трогать обложку (когда пришла только
+   *   строка ICY, а обложка уже загружена из API)
+   */
+  setTrack(track, { clearArt = false, keepArt = false } = {}) {
+    let t;
+    if (typeof track === 'string') {
+      const parsed = splitIcyTitle(track);
+      t = { title: parsed.title, artist: parsed.artist, art: '', at: 0 };
+    } else {
+      t = toTrack(track);
+    }
+
+    if (!t.title) {
+      this.showHint();
+      return;
+    }
+
+    this._titleEl.textContent = t.title;
+    this._artistEl.textContent = t.artist;
+    this._artistEl.hidden = !t.artist;
+
+    if (t.art) {
+      this._setArtwork(t.art);
+    } else if (clearArt) {
+      this.clearArtwork();
+    } else if (!keepArt) {
+      this.clearArtwork();
+    }
+
+    this._setMedia(t);
+  }
+
+  /** Убирает обложку и возвращает плоскую заглушку. */
+  clearArtwork() {
+    this._artUrl = '';
+    this._coverEl.classList.remove('has-art');
+    this._coverImg.removeAttribute('src');
   }
 
   /** Возвращает подсказку «Нажмите ▶…» и очищает название трека. */
   showHint() {
-    this._trackEl.textContent = this._hint;
-    this._setMediaTitle(this.stationName);
+    this._titleEl.textContent = this._hint;
+    this._artistEl.textContent = '';
+    this._artistEl.hidden = true;
+    this.clearArtwork();
+    this._setMedia({ title: this.stationName, artist: '' });
   }
 
   /** @param {number} value — громкость 0…1 */
@@ -60,12 +114,24 @@ export class PlayerUI {
     this._volumeEl.value = String(Math.round(value * 100));
   }
 
-  _setMediaTitle(title) {
+  _setArtwork(url) {
+    if (url === this._artUrl && this._coverEl.classList.contains('has-art')) return;
+
+    this._artUrl = url;
+    this._coverEl.classList.remove('has-art');
+    this._coverImg.src = url;
+  }
+
+  _setMedia(track) {
     if (!('mediaSession' in navigator)) return;
     try {
+      const artwork = track.art
+        ? [{ src: track.art, sizes: '512x512', type: 'image/jpeg' }]
+        : [];
       navigator.mediaSession.metadata = new MediaMetadata({
-        title,
-        artist: this.stationName,
+        title: track.title,
+        artist: track.artist || this.stationName,
+        artwork,
       });
     } catch (err) {
       /* Media Session необязателен */
