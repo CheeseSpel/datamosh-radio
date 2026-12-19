@@ -157,17 +157,19 @@ player.addEventListener('error', () => {
 
 player.addEventListener('stopped', () => {
   ui.setPlaying(false);
-  metadata.stop();
-  nowPlaying.stop();
 
   if (displayed) {
-    // Пауза: трек остаётся на экране, обложка размывается и показывает знак паузы.
+    // Пауза: трек остаётся на экране, обложка размывается и показывает знак
+    // паузы. ICY и API продолжают работать, поэтому название и обложка
+    // обновляются, даже пока звук выключен.
     ui.setStatus('Пауза');
     ui.setPaused(true);
   } else {
     ui.setStatus('');
     resetTrackSources();
     ui.showHint();
+    metadata.stop();
+    nowPlaying.stop();
   }
 });
 
