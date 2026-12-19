@@ -40,6 +40,7 @@ const player = new RadioPlayer({
 const visualizer = new EqVisualizer(
   player.audio,
   document.querySelectorAll('.eq span'),
+  { onGain: (gain) => player.setOutputGain(gain) },
 );
 
 /**

@@ -34,12 +34,16 @@ export class EqVisualizer {
    * @param {object} [options]
    * @param {number} [options.fftSize] — размер БПФ (степень двойки)
    * @param {number} [options.smoothing] — сглаживание анализатора 0…1
+   * @param {(gain: GainNode) => void} [options.onGain] — вызывается после
+   *   подключения графа: через узел можно управлять слышимой громкостью,
+   *   не влияя на сигнал, который видит анализатор
    */
-  constructor(audio, bars, { fftSize = 256, smoothing = 0.72 } = {}) {
+  constructor(audio, bars, { fftSize = 256, smoothing = 0.72, onGain } = {}) {
     this._audio = audio;
     this._bars = [...bars];
     this._fftSize = fftSize;
     this._smoothing = smoothing;
+    this._onGain = onGain;
 
     this._levels = this._bars.map(() => 0);
     this._ctx = null;
@@ -117,10 +121,18 @@ export class EqVisualizer {
     analyser.minDecibels = -85;
     analyser.maxDecibels = -15;
 
+    // source → analyser → gain → destination: анализатор видит полный
+    // сигнал, а громкость для слушателя регулируется после него.
+    const gain = ctx.createGain();
+    gain.gain.value = 1;
+
     source.connect(analyser);
-    analyser.connect(ctx.destination);
+    analyser.connect(gain);
+    gain.connect(ctx.destination);
 
     this._analyser = analyser;
+    this._gain = gain;
+    this._onGain?.(gain);
     this._data = new Uint8Array(analyser.frequencyBinCount);
     this._bands = this._buildBands(
       ctx.sampleRate,

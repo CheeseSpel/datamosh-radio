@@ -23,10 +23,14 @@ export class RadioPlayer extends EventTarget {
     this.url = url;
     this.reconnectDelayMs = reconnectDelayMs;
 
+    const initialVolume = Math.min(1, Math.max(0, volume));
+    this._volume = initialVolume;
+    this._gain = null; // узел громкости Web Audio (появляется после подключения визуализатора)
+
     this._audio = new Audio();
     this._audio.preload = 'none';
     this._audio.crossOrigin = 'anonymous'; // нужен для анализа звука (Web Audio)
-    this._audio.volume = volume;
+    this._audio.volume = initialVolume;
 
     this._wantPlay = false; // пользователь хочет слушать
     this._retryTimer = null;
@@ -52,7 +56,7 @@ export class RadioPlayer extends EventTarget {
   }
 
   get volume() {
-    return this._audio.volume;
+    return this._volume;
   }
 
   /** DOM-элемент <audio> — нужен визуализатору для анализа звука. */
@@ -61,7 +65,31 @@ export class RadioPlayer extends EventTarget {
   }
 
   setVolume(value) {
-    this._audio.volume = Math.min(1, Math.max(0, value));
+    this._volume = Math.min(1, Math.max(0, value));
+
+    if (this._gain) {
+      // Звук идёт через Web Audio: громкость меняем после анализатора,
+      // чтобы эквалайзер реагировал на музыку независимо от громкости.
+      this._gain.gain.value = this._volume;
+    } else {
+      this._audio.volume = this._volume;
+    }
+  }
+
+  /**
+   * Передаёт управление громкостью узлу GainNode после анализатора.
+   * Элемент <audio> при этом всегда играет на полной громкости, а слышимая
+   * громкость задаётся усилителем.
+   * @param {GainNode|null} gain
+   */
+  setOutputGain(gain) {
+    this._gain = gain || null;
+    if (this._gain) {
+      this._audio.volume = 1;
+      this._gain.gain.value = this._volume;
+    } else {
+      this._audio.volume = this._volume;
+    }
   }
 
   /** Запускает воспроизведение (или переподключение). */
