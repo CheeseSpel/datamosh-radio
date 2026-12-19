@@ -51,7 +51,8 @@ export class Favorites {
       return false;
     }
 
-    this._items.unshift({ ...t, at: Date.now() });
+    // Сохраняем точное время эфира; если его нет — время добавления в избранное.
+    this._items.unshift({ ...t, at: t.at || Date.now() });
     return true;
   }
 
@@ -78,6 +79,10 @@ export class Favorites {
       }
       if (t.title && t.title !== item.title) {
         item.title = t.title;
+        changed = true;
+      }
+      if (item.at === 0 && t.at > 0) {
+        item.at = t.at;
         changed = true;
       }
     }

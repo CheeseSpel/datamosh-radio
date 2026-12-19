@@ -42,7 +42,7 @@ export class TrackHistory {
 
     const top = this._items[0];
     if (top && sameTrack(top, t)) {
-      return this._mergeAt(0, t);
+      return this._mergeAt(0, t, true);
     }
 
     this._items.unshift({ ...t, at: t.at || Date.now() });
@@ -62,7 +62,9 @@ export class TrackHistory {
     let changed = false;
     for (let i = 0; i < this._items.length; i++) {
       if (sameTrack(this._items[i], t)) {
-        changed = this._mergeAt(i, t) || changed;
+        // Время берём только для верхней записи (текущего трека), чтобы
+        // не переписать время старого проигрывания того же трека.
+        changed = this._mergeAt(i, t, i === 0) || changed;
       }
     }
     return changed;
@@ -81,10 +83,14 @@ export class TrackHistory {
     this._trim();
   }
 
-  _mergeAt(index, track) {
+  _mergeAt(index, track, updateTime = false) {
     const item = this._items[index];
     let changed = false;
 
+    if (updateTime && track.at > 0 && track.at !== item.at) {
+      item.at = track.at;
+      changed = true;
+    }
     if (track.art && track.art !== item.art) {
       item.art = track.art;
       changed = true;

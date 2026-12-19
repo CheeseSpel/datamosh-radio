@@ -19,10 +19,12 @@ export function parseNowPlaying(data) {
   const reading = Array.isArray(data) ? data[0] : data;
   if (!reading) return { current: null, next: null, history: [] };
 
-  const current = reading.now_playing?.song ? toTrack(reading.now_playing.song) : null;
+  const current = reading.now_playing?.song
+    ? withPlayedAt(toTrack(reading.now_playing.song), reading.now_playing)
+    : null;
   const next = reading.playing_next?.song ? toTrack(reading.playing_next.song) : null;
   const history = (Array.isArray(reading.song_history) ? reading.song_history : [])
-    .map((entry) => (entry?.song ? toTrack(entry.song) : null))
+    .map((entry) => (entry?.song ? withPlayedAt(toTrack(entry.song), entry) : null))
     .filter((track) => track?.title)
     .slice(0, 10);
 
@@ -31,6 +33,20 @@ export function parseNowPlaying(data) {
     next: next?.title ? next : null,
     history,
   };
+}
+
+/**
+ * AzuraCast отдаёт played_at в секундах — это точное время, когда трек
+ * пошёл в эфир. Переводим в миллисекунды, как во всём проекте.
+ * @param {object} track
+ * @param {{ played_at?: number }} entry
+ */
+function withPlayedAt(track, entry) {
+  const playedAt = Number(entry?.played_at);
+  if (Number.isFinite(playedAt) && playedAt > 0) {
+    track.at = playedAt * 1000;
+  }
+  return track;
 }
 
 export class NowPlayingService {
