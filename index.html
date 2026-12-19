@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10130D">
+  <title>DATAMOSH RADIO — прямой эфир</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+<main class="card">
+  <div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+  <p class="eyebrow">Прямой эфир</p>
+  <h1>DATAMOSH RADIO</h1>
+  <p class="track" id="track">Нажмите ▶, чтобы включить радио</p>
+
+  <div class="controls">
+    <button class="play" id="play" type="button" aria-label="Слушать">
+      <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg>
+      <svg class="icon-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>
+    </button>
+    <div class="volume">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
+      <input id="volume" type="range" min="0" max="100" step="1" value="80" aria-label="Громкость">
+    </div>
+  </div>
+
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+  <p class="specs">MP3 · 192 kbps · 44.1 kHz · стерео</p>
+
+  <section class="library" aria-label="История и понравившиеся треки">
+    <div class="tabs" role="tablist" aria-label="Списки треков">
+      <button class="tab is-active" id="tab-history" type="button" role="tab"
+              aria-selected="true" aria-controls="panel-history">История</button>
+      <button class="tab" id="tab-favorites" type="button" role="tab"
+              aria-selected="false" aria-controls="panel-favorites" tabindex="-1">Понравилось</button>
+    </div>
+
+    <div class="panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history">
+      <ol class="track-list" id="history-list"></ol>
+      <p class="list-empty" id="history-empty">Пока в эфире ничего не играло</p>
+    </div>
+
+    <div class="panel" id="panel-favorites" role="tabpanel" aria-labelledby="tab-favorites" hidden>
+      <ol class="track-list" id="favorites-list"></ol>
+      <p class="list-empty" id="favorites-empty">Нажимайте ♥ у трека, чтобы сохранить его сюда</p>
+    </div>
+  </section>
+</main>
+</body>
+</html>

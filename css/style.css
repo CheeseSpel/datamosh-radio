@@ -1,0 +1,464 @@
+/* ==========================================================================
+   DATAMOSH RADIO — плоский контрастный стиль
+   Палитра: Sinister, Underworld, Mallardish, Shagbark Olive,
+            International Orange, Prune, Twisted Tail.
+   Все углы строго 90°, рамки 1px, без градиентов, теней и размытия.
+   ========================================================================== */
+
+/* ---------- IBM Plex Sans (OFL 1.1, файлы в ../fonts) ---------- */
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-sans-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------- Переменные ---------- */
+
+:root {
+  --bg: #10130D;           /* Sinister — фон */
+  --surface: #23281A;      /* Underworld — фон списков */
+  --line-2: #3B442F;       /* Mallardish — разделители, hover-фон */
+  --muted-2: #615E42;      /* Shagbark Olive — скроллбар, слайдер, покой */
+  --muted: #9A835B;        /* Twisted Tail — вторичный текст, контуры */
+  --accent: #B81D0C;       /* International Orange — акцент */
+  --accent-dark: #741E0F;  /* Prune — нажатие/hover акцента */
+  --ink: #FFFFFF;          /* основной текст, рамки, фокус */
+}
+
+* {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+html {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* ---------- Карточка ---------- */
+
+.card {
+  width: min(440px, 100%);
+  padding: 34px 28px 28px;
+  text-align: center;
+  background: var(--bg);
+  border: 1px solid var(--ink);
+}
+
+/* ---------- Эквалайзер ---------- */
+
+.eq {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 6px;
+  height: 56px;
+  margin-bottom: 18px;
+}
+
+.eq span {
+  width: 10px;
+  height: 22%;
+  background: var(--muted-2);
+  animation: bounce 1s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+
+body.playing .eq span {
+  background: var(--accent);
+  animation-play-state: running;
+}
+
+.eq span:nth-child(2) { animation-duration: .7s; animation-delay: -.3s; }
+.eq span:nth-child(3) { animation-duration: .9s; animation-delay: -.6s; }
+.eq span:nth-child(4) { animation-duration: .6s; animation-delay: -.15s; }
+.eq span:nth-child(5) { animation-duration: .8s; animation-delay: -.45s; }
+
+@keyframes bounce {
+  from { height: 15%; }
+  to   { height: 100%; }
+}
+
+/* ---------- Заголовок и название трека ---------- */
+
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(30px, 8vw, 40px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: .02em;
+  color: var(--ink);
+}
+
+.track {
+  min-height: 2.8em;
+  margin: 14px 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+body.playing .track {
+  color: var(--ink);
+}
+
+/* ---------- Кнопка Play / Stop и громкость ---------- */
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.play {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--ink);
+  background: var(--accent);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.play:hover,
+.play:active {
+  background: var(--accent-dark);
+}
+
+.play:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.play svg {
+  width: 32px;
+  height: 32px;
+  fill: currentColor;
+  grid-area: 1 / 1;
+}
+
+.play .icon-play { transform: translateX(2px); }
+.play .icon-stop { display: none; }
+
+body.playing .play .icon-play { display: none; }
+body.playing .play .icon-stop { display: block; }
+
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+
+.volume svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+  flex: none;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 120px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--muted-2);
+  border: 0;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 18px;
+  margin-top: -7px;
+  background: var(--ink);
+  border: 0;
+  border-radius: 0;
+}
+
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  background: var(--muted-2);
+  border: 0;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 18px;
+  background: var(--ink);
+  border: 0;
+  border-radius: 0;
+}
+
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* ---------- Статус и характеристики потока ---------- */
+
+.status {
+  min-height: 1.4em;
+  margin: 18px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.specs {
+  margin: 6px 0 0;
+  font-size: 12px;
+  letter-spacing: .02em;
+  color: var(--muted);
+}
+
+/* ---------- История и понравившиеся ---------- */
+
+.library {
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line-2);
+  text-align: left;
+}
+
+.tabs {
+  display: flex;
+  border: 1px solid var(--ink);
+  background: var(--bg);
+}
+
+.tab {
+  flex: 1 1 0;
+  padding: 10px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  cursor: pointer;
+}
+
+.tab + .tab {
+  border-left: 1px solid var(--ink);
+}
+
+.tab:hover {
+  background: var(--line-2);
+  color: var(--ink);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+}
+
+.tab.is-active {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.tab.is-active:hover {
+  background: var(--accent-dark);
+}
+
+.panel {
+  margin-top: 12px;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.track-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--ink);
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted-2) var(--surface);
+}
+
+.track-list:empty {
+  display: none;
+}
+
+.track-list::-webkit-scrollbar {
+  width: 10px;
+}
+
+.track-list::-webkit-scrollbar-track {
+  background: var(--surface);
+}
+
+.track-list::-webkit-scrollbar-thumb {
+  background: var(--muted-2);
+  border: 0;
+  border-radius: 0;
+}
+
+.track-list::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+.track-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 14px;
+}
+
+.track-row + .track-row {
+  border-top: 1px solid var(--line-2);
+}
+
+.track-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.heart {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.heart svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.heart:hover {
+  color: var(--ink);
+  border-color: var(--muted);
+  background: var(--line-2);
+}
+
+.heart:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.heart.is-liked {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.heart.is-liked:hover {
+  background: var(--accent-dark);
+  border-color: var(--ink);
+}
+
+.heart.is-liked svg {
+  fill: currentColor;
+}
+
+.list-empty {
+  margin: 0;
+  padding: 20px 14px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  border: 1px dashed var(--muted-2);
+}
+
+.list-empty[hidden] {
+  display: none;
+}
+
+/* ---------- Уменьшение движения ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .eq span {
+    animation: none;
+  }
+
+  body.playing .eq span {
+    height: 65%;
+  }
+}
