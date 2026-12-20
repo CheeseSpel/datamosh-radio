@@ -485,6 +485,92 @@ input[type="range"]:focus-visible {
   outline-offset: 2px;
 }
 
+/* Подсказка по установке, если браузер не показывает системное окно */
+
+.install-help {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(16, 19, 13, .92);
+}
+
+.install-help[hidden] {
+  display: none;
+}
+
+.install-help-card {
+  width: 100%;
+  max-width: 380px;
+  max-height: calc(100svh - 32px);
+  overflow-y: auto;
+  padding: 22px 20px 20px;
+  background: var(--bg);
+  border: 1px solid var(--ink);
+  text-align: left;
+}
+
+.install-help-card h2 {
+  margin: 0 0 14px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.install-help-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 9px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.install-help-steps li::marker {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.install-help-note {
+  margin: 16px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.install-help-close {
+  width: 100%;
+  margin-top: 16px;
+  padding: 13px 16px;
+  border: 1px solid var(--ink);
+  background: var(--accent);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.install-help-close:hover,
+.install-help-close:active {
+  background: var(--accent-dark);
+}
+
+.install-help-close:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+body.help-open {
+  overflow: hidden;
+}
+
 /* ---------- История и понравившиеся ---------- */
 
 .library {
@@ -847,8 +933,12 @@ input[type="range"]:focus-visible {
     max-height: calc(100svh - 180px - env(safe-area-inset-bottom));
   }
 
-  body.can-install .install {
+  .install {
     display: inline-block;
+  }
+
+  .install[hidden] {
+    display: none;
   }
 }
 
