@@ -162,6 +162,11 @@ export class LibraryUI {
   }
 }
 
+/** Публичный выбор вкладки по имени: 'history' или 'favorites'. */
+LibraryUI.prototype.select = function select(name) {
+  this._select(name === 'favorites' ? 1 : 0);
+};
+
 function trackLabel(track) {
   return track.artist ? `${track.artist} — ${track.title}` : track.title;
 }

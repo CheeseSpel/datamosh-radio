@@ -136,6 +136,24 @@ library.onToggleFavorite((track) => {
   renderLibrary();
 });
 
+// ---------- Мобильная навигация: Радио / Избранное / История ----------
+
+const mobileTabs = [...document.querySelectorAll('.mobile-tab')];
+
+function setMobileView(view) {
+  document.body.dataset.mobileView = view;
+  mobileTabs.forEach((tab) => {
+    const active = tab.dataset.view === view;
+    tab.classList.toggle('is-active', active);
+    tab.setAttribute('aria-pressed', String(active));
+  });
+  if (view !== 'radio') library.select(view);
+}
+
+mobileTabs.forEach((tab) => {
+  tab.addEventListener('click', () => setMobileView(tab.dataset.view));
+});
+
 // ---------- Состояния плеера → интерфейс ----------
 
 player.addEventListener('connecting', () => {

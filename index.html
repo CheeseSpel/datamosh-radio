@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/main.js"></script>
 </head>
-<body>
+<body data-mobile-view="radio">
 <div class="layout">
   <main class="card player">
     <div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
@@ -61,5 +61,11 @@
     </div>
   </section>
 </div>
+
+<nav class="mobile-nav" aria-label="Разделы">
+  <button class="mobile-tab is-active" type="button" data-view="radio" aria-pressed="true">Радио</button>
+  <button class="mobile-tab" type="button" data-view="favorites" aria-pressed="false">Избранное</button>
+  <button class="mobile-tab" type="button" data-view="history" aria-pressed="false">История</button>
+</nav>
 </body>
 </html>
