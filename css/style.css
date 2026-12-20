@@ -458,6 +458,16 @@ input[type="range"]:focus-visible {
   color: var(--muted);
 }
 
+/* Подсказка про кнопки ⏮ / ⏭ на экране блокировки — только на мобильных */
+
+.media-hint {
+  display: none;
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
 /* Кнопка установки приложения — только на мобильных, когда браузер готов */
 
 .install {
@@ -931,6 +941,10 @@ body.help-open {
 
   .track-list {
     max-height: calc(100svh - 180px - env(safe-area-inset-bottom));
+  }
+
+  .media-hint {
+    display: block;
   }
 
   .install {

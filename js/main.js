@@ -138,14 +138,7 @@ library.onToggleFavorite((track) => {
 });
 
 // Сердечко в строке управления: быстрое избранное для текущего трека.
-ui.onToggleFavorite(() => {
-  const track = currentTrackForFavorites();
-  if (!track) return;
-
-  favorites.toggle(track);
-  saveList(CONFIG.favoritesStorageKey, favorites.items);
-  renderLibrary();
-});
+ui.onToggleFavorite(toggleCurrentFavorite);
 
 // ---------- Мобильная навигация: Радио / Избранное / История ----------
 
@@ -230,12 +223,23 @@ if ('serviceWorker' in navigator) {
 // ---------- Управление с экрана блокировки / наушников ----------
 
 if ('mediaSession' in navigator) {
-  try {
-    navigator.mediaSession.setActionHandler('play', () => player.play());
-    navigator.mediaSession.setActionHandler('pause', () => player.stop());
-    navigator.mediaSession.setActionHandler('stop', () => player.stop());
-  } catch (err) {
-    /* некоторые браузеры не поддерживают часть действий */
+  const actions = {
+    play: () => player.play(),
+    pause: () => player.stop(),
+    stop: () => player.stop(),
+    // На экране блокировки и в уведомлении кнопки ⏮ / ⏭ переключают ♥
+    // текущего трека: добавить в избранное или убрать оттуда. В эфире нет
+    // переключения треков, поэтому эти кнопки свободны.
+    previoustrack: () => toggleCurrentFavorite(),
+    nexttrack: () => toggleCurrentFavorite(),
+  };
+
+  for (const [action, handler] of Object.entries(actions)) {
+    try {
+      navigator.mediaSession.setActionHandler(action, handler);
+    } catch (err) {
+      /* некоторые браузеры не поддерживают часть действий */
+    }
   }
 }
 
@@ -263,6 +267,19 @@ function currentTrackForFavorites() {
     art: displayed.art || match?.art || '',
     at: displayed.at || match?.at || 0,
   };
+}
+
+/**
+ * Добавляет текущий трек в избранное или убирает его оттуда.
+ * Используется сердечком в плеере и кнопками ⏮/⏭ на экране блокировки.
+ */
+function toggleCurrentFavorite() {
+  const track = currentTrackForFavorites();
+  if (!track) return;
+
+  favorites.toggle(track);
+  saveList(CONFIG.favoritesStorageKey, favorites.items);
+  renderLibrary();
 }
 
 /** Синхронизирует сердечко быстрого избранного с текущим треком. */

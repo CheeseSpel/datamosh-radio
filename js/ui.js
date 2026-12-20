@@ -25,6 +25,8 @@ export class PlayerUI {
     // Текст-подсказка из разметки — показываем его, когда радио выключено.
     this._hint = this._titleEl.textContent.trim();
     this._artUrl = '';
+    this._lastMedia = null;
+    this._mediaLiked = false;
 
     this._coverImg.addEventListener('load', () => {
       this._coverEl.classList.add('has-art');
@@ -70,6 +72,9 @@ export class PlayerUI {
       liked ? `Убрать из избранного${name}` : `Добавить в избранное${name}`,
     );
     btn.title = liked ? 'Убрать из избранного' : 'В избранное';
+
+    // В уведомлении и на экране блокировки лайкнутый трек помечается ♥.
+    this._setMediaFavorite(Boolean(visible && liked));
   }
 
   /** @param {boolean} playing */
@@ -123,7 +128,7 @@ export class PlayerUI {
       this.clearArtwork();
     }
 
-    this._setMedia(t);
+    this._setMedia(t, false);
   }
 
   /** Убирает обложку и возвращает плоскую заглушку. */
@@ -140,7 +145,7 @@ export class PlayerUI {
     this._artistEl.textContent = '';
     this._artistEl.hidden = true;
     this.clearArtwork();
-    this._setMedia({ title: this.stationName, artist: '' });
+    this._setMedia({ title: this.stationName, artist: '' }, false);
   }
 
   /** @param {number} value — громкость 0…1 */
@@ -156,14 +161,32 @@ export class PlayerUI {
     this._coverImg.src = url;
   }
 
-  _setMedia(track) {
+  /**
+   * Запоминает трек для Media Session и обновляет метаданные.
+   * @param {object} track
+   * @param {boolean} liked — добавить ли к названию ♥ (видно на экране блокировки)
+   */
+  _setMedia(track, liked = false) {
+    this._lastMedia = track;
+    this._mediaLiked = liked;
+    this._writeMedia(track, liked);
+  }
+
+  /** Меняет только пометку ♥ в метаданных, не трогая остальное. */
+  _setMediaFavorite(liked) {
+    if (liked === this._mediaLiked) return;
+    this._mediaLiked = liked;
+    if (this._lastMedia) this._writeMedia(this._lastMedia, liked);
+  }
+
+  _writeMedia(track, liked) {
     if (!('mediaSession' in navigator)) return;
     try {
       const artwork = track.art
         ? [{ src: track.art, sizes: '512x512', type: 'image/jpeg' }]
         : [];
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: track.title,
+        title: liked && track.title ? `${track.title} ♥` : track.title,
         artist: track.artist || this.stationName,
         artwork,
       });

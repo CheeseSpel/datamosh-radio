@@ -11,7 +11,7 @@
  *     в фоне (stale-while-revalidate).
  */
 
-const CACHE = 'datamosh-radio-v3';
+const CACHE = 'datamosh-radio-v4';
 
 const ASSETS = [
   './',
