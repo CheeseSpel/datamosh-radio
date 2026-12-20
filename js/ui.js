@@ -15,6 +15,7 @@ export class PlayerUI {
     this._btn = document.getElementById('play');
     this._statusEl = document.getElementById('status');
     this._volumeEl = document.getElementById('volume');
+    this._favBtn = document.getElementById('now-favorite');
 
     this._coverEl = document.getElementById('cover');
     this._coverImg = document.getElementById('cover-img');
@@ -43,6 +44,32 @@ export class PlayerUI {
     this._volumeEl.addEventListener('input', () => {
       handler(Number(this._volumeEl.value) / 100);
     });
+  }
+
+  /** Клик по сердечку текущего трека. @param {() => void} handler */
+  onToggleFavorite(handler) {
+    this._favBtn.addEventListener('click', handler);
+  }
+
+  /**
+   * Состояние сердечка текущего трека в строке управления.
+   * @param {object} options
+   * @param {boolean} options.visible — есть ли текущий трек (иначе кнопка скрыта)
+   * @param {boolean} options.liked — трек уже в избранном
+   * @param {string} options.label — подпись трека для доступности
+   */
+  setFavorite({ visible, liked, label }) {
+    const btn = this._favBtn;
+    const name = label ? `: ${label}` : '';
+
+    btn.hidden = !visible;
+    btn.classList.toggle('is-liked', Boolean(visible && liked));
+    btn.setAttribute('aria-pressed', String(Boolean(visible && liked)));
+    btn.setAttribute(
+      'aria-label',
+      liked ? `Убрать из избранного${name}` : `Добавить в избранное${name}`,
+    );
+    btn.title = liked ? 'Убрать из избранного' : 'В избранное';
   }
 
   /** @param {boolean} playing */

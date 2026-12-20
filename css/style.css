@@ -325,6 +325,61 @@ body:not(.playing):not(.paused) .now-title {
 body.playing .play .icon-play { display: none; }
 body.playing .play .icon-stop { display: block; }
 
+/* Быстрое избранное текущего трека в строке управления */
+
+.fav {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.fav[hidden] {
+  display: none;
+}
+
+.fav svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.fav:hover {
+  background: var(--line-2);
+}
+
+.fav:active {
+  background: var(--accent-dark);
+}
+
+.fav:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.fav.is-liked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.fav.is-liked svg {
+  fill: currentColor;
+}
+
+.fav.is-liked:hover {
+  background: var(--accent-dark);
+  border-color: var(--ink);
+}
+
 .volume {
   display: flex;
   align-items: center;
@@ -798,6 +853,19 @@ input[type="range"]:focus-visible {
 }
 
 @media (max-width: 420px) {
+  /* Play, громкость и сердечко помещаются в одну строку */
+  .controls {
+    gap: 12px;
+  }
+
+  .volume {
+    gap: 8px;
+  }
+
+  input[type="range"] {
+    width: 96px;
+  }
+
   .track-row {
     gap: 8px;
     padding: 8px 6px;

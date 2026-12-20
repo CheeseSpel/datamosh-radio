@@ -8,7 +8,7 @@ import { Favorites } from './favorites.js';
 import { LibraryUI } from './library-ui.js';
 import { EqVisualizer } from './visualizer.js';
 import { initInstallPrompt } from './install.js';
-import { sameTrack, splitIcyTitle, trackKey } from './track.js';
+import { sameTrack, splitIcyTitle, trackKey, trackLabel } from './track.js';
 import {
   loadVolume,
   saveVolume,
@@ -137,6 +137,16 @@ library.onToggleFavorite((track) => {
   renderLibrary();
 });
 
+// Сердечко в строке управления: быстрое избранное для текущего трека.
+ui.onToggleFavorite(() => {
+  const track = currentTrackForFavorites();
+  if (!track) return;
+
+  favorites.toggle(track);
+  saveList(CONFIG.favoritesStorageKey, favorites.items);
+  renderLibrary();
+});
+
 // ---------- Мобильная навигация: Радио / Избранное / История ----------
 
 const mobileTabs = [...document.querySelectorAll('.mobile-tab')];
@@ -235,6 +245,34 @@ if ('mediaSession' in navigator) {
 function renderLibrary() {
   library.renderHistory(history.items, (track) => favorites.has(track));
   library.renderFavorites(favorites.items);
+  syncQuickFavorite();
+}
+
+/**
+ * Текущий трек для избранного: поля из API/ICY, дополненные записью из
+ * истории (автор, обложка, точное время эфира), если они там уже есть.
+ * @returns {{ title: string, artist: string, art: string, at: number } | null}
+ */
+function currentTrackForFavorites() {
+  if (!displayed?.title) return null;
+
+  const match = history.items.find((item) => sameTrack(item, displayed));
+  return {
+    ...displayed,
+    artist: displayed.artist || match?.artist || '',
+    art: displayed.art || match?.art || '',
+    at: displayed.at || match?.at || 0,
+  };
+}
+
+/** Синхронизирует сердечко быстрого избранного с текущим треком. */
+function syncQuickFavorite() {
+  const track = currentTrackForFavorites();
+  ui.setFavorite({
+    visible: Boolean(track),
+    liked: Boolean(track && favorites.has(track)),
+    label: track ? trackLabel(track) : '',
+  });
 }
 
 /** Сохраняет историю и перерисовывает списки. */
@@ -249,4 +287,5 @@ function resetTrackSources() {
   lastIcyTrack = null;
   icyAt = 0;
   lastApiKey = '';
+  syncQuickFavorite();
 }
