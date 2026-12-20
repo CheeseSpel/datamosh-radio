@@ -7,6 +7,7 @@ import { TrackHistory } from './history.js';
 import { Favorites } from './favorites.js';
 import { LibraryUI } from './library-ui.js';
 import { EqVisualizer } from './visualizer.js';
+import { initInstallPrompt } from './install.js';
 import { sameTrack, splitIcyTitle, trackKey } from './track.js';
 import {
   loadVolume,
@@ -201,6 +202,20 @@ player.addEventListener('stopped', () => {
     nowPlaying.stop();
   }
 });
+
+// ---------- Установка как приложения ----------
+
+initInstallPrompt();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker
+      .register('./sw.js', { updateViaCache: 'none' })
+      .catch(() => {
+        /* офлайн-режим просто не включится — сайт работает как обычно */
+      });
+  });
+}
 
 // ---------- Управление с экрана блокировки / наушников ----------
 
